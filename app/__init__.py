@@ -23,6 +23,14 @@ def create_app(testing: bool = False):
     )
     app.config.from_object(Config)
 
+    if app.config["APP_ENV"] == "production":
+        if not app.config["SECRET_KEY"] or app.config["SECRET_KEY"] == "change-me-in-production":
+            raise RuntimeError("Set a unique SECRET_KEY before running in production.")
+        if not app.config["ADMIN_PASSWORD"] or app.config["ADMIN_PASSWORD"] == "admin123":
+            raise RuntimeError("Set a unique ADMIN_PASSWORD before running in production.")
+        if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:"):
+            raise RuntimeError("Configure a persistent database before running in production.")
+
     if testing:
         app.config["TESTING"] = True
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"

@@ -26,7 +26,18 @@ A full-stack Flask salon booking and admin management project built around the e
 ## Admin dashboard
 
 - Visit `http://127.0.0.1:5000/admin/login`
-- Use the default admin credentials or update them in the `.env` file.
+- For local development, the default credentials are `admin` / `admin123`. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` to change them. Never use the defaults in production.
+
+## Deploy to Render
+
+The included `render.yaml` defines a paid web service and a persistent PostgreSQL database. At current entry-level pricing, these resources cost about **US$13/month**, before taxes or additional storage; confirm current pricing in Render before creating them.
+
+1. Push this repository to GitHub and sign in to [Render](https://dashboard.render.com/).
+2. Select **New > Blueprint**, connect `fathima-6677/ellejolie`, and choose the `main` branch.
+3. Review the services and prices. Enter a strong `ADMIN_PASSWORD` when prompted, then confirm creation to start deployment and billing.
+4. Once the deploy succeeds, open the service URL and visit `/admin/login`.
+
+Render generates `SECRET_KEY` and provisions PostgreSQL. Production startup rejects placeholder credentials and SQLite, so booking data is stored in the persistent database. Free Render services and databases are not suitable for live booking data.
 
 ## Notes
 

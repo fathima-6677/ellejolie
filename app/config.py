@@ -8,6 +8,7 @@ load_dotenv(BASE_DIR / ".env")
 
 
 class Config:
+    APP_ENV = os.getenv("APP_ENV", "development").lower()
     SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
 
     database_url = os.getenv("DATABASE_URL")
@@ -20,10 +21,15 @@ class Config:
         db_path = BASE_DIR / "instance" / "elle_jolie.db"
         db_path.parent.mkdir(parents=True, exist_ok=True)
         database_url = f"sqlite:///{db_path}"
+    elif database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
 
     SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SECURE = APP_ENV == "production"
 
     BUSINESS_NAME = "ELLE JOLIE"
     TAGLINE = "Beauty, Beyond Ordinary."

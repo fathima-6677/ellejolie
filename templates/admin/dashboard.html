@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELLE JOLIE Admin Dashboard</title>
+  <style>
+    :root {
+      --night:#241a31; --violet:#392849; --plum:#665078; --lavender:#bba9cf;
+      --bg:#f3eff6; --panel:#ffffff; --text:#2b2233; --muted:#766d80;
+      --pending:#f5ebd9; --confirmed:#e2f1ea; --completed:#e3e3ff; --cancelled:#f8dfe3;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+    .topbar { background: var(--night); color: #f3eefe; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-family: Georgia, serif; letter-spacing: 0.14em; font-size: 1.5rem; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .logout-btn { background: var(--lavender); color: var(--night); border:0; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+    .container { width:min(1200px, calc(100% - 30px)); margin: auto; padding: 28px 0 40px; }
+    .stats-grid { display:grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .stat-card { background: var(--panel); border-radius: 14px; padding: 20px; box-shadow: 0 12px 30px rgba(38, 23, 49, 0.06); border: 1px solid rgba(102,80,120,.07); }
+    .stat-card .label { display:block; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-card strong { font-size: 2rem; color: var(--night); }
+    .panel { background: var(--panel); border-radius: 14px; padding: 20px; box-shadow: 0 12px 30px rgba(38, 23, 49, 0.04); }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .panel-header h3 { margin:0; font-size: 1.15rem; }
+    .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; margin-bottom: 18px; }
+    .filters input, .filters select, .filters button { width:100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #d8cfdd; background: #fbf8fc; }
+    .filters button { background: var(--night); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+    table { width:100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #eadff2; padding: 12px 10px; text-align: left; vertical-align: top; }
+    th { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    td small { display: block; color: var(--muted); }
+    .status-pill { display:inline-block; padding:6px 10px; border-radius: 999px; font-size:.72rem; font-weight:700; }
+    .status-Pending { background: var(--pending); color: #795c1a; }
+    .status-Confirmed { background: var(--confirmed); color: #245a47; }
+    .status-Completed { background: var(--completed); color: #412f84; }
+    .status-Cancelled { background: var(--cancelled); color: #7d2a3d; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    select.inline { padding: 8px 10px; border:1px solid #d8cfdd; border-radius: 8px; }
+    .action-btn { padding: 8px 10px; cursor:pointer; border-radius:6px; border:0; font-size: .7rem; font-weight:700; letter-spacing: .05em; text-transform: uppercase; }
+    .apply-btn { background: var(--lavender); color: var(--night); }
+    .danger-btn { background: #f3d7d8; color: #7a2d36; }
+    @media (max-width: 850px) { .stats-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); } .filters { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">ELLE JOLIE</div>
+    <div class="top-actions">
+      <span>Admin dashboard</span>
+      <a class="logout-btn" href="{{ url_for('admin.logout') }}">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card"><span class="label">Total requests</span><strong>{{ stats.total }}</strong></div>
+      <div class="stat-card"><span class="label">Pending</span><strong>{{ stats.pending }}</strong></div>
+      <div class="stat-card"><span class="label">Confirmed</span><strong>{{ stats.confirmed }}</strong></div>
+      <div class="stat-card"><span class="label">Completed</span><strong>{{ stats.completed }}</strong></div>
+      <div class="stat-card"><span class="label">Cancelled</span><strong>{{ stats.cancelled }}</strong></div>
+      <div class="stat-card"><span class="label">Active services</span><strong>{{ stats.services }}</strong></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Appointment management</h3>
+        <span>{{ appointments|length }} records</span>
+      </div>
+      <form class="filters" method="GET">
+        <input type="search" name="q" value="{{ search_term }}" placeholder="Search customer or phone number">
+        <input type="date" name="date" value="{{ date_filter }}">
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for status in statuses %}
+            <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+          {% endfor %}
+        </select>
+        <select name="sort">
+          <option value="newest" {% if sort_order == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="oldest" {% if sort_order == 'oldest' %}selected{% endif %}>Oldest first</option>
+        </select>
+        <button type="submit">Apply</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Service</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appointment in appointments %}
+          <tr>
+            <td><strong><a href="{{ url_for('admin.booking_detail', booking_id=appointment.id) }}" style="color: var(--night); text-decoration: none;">{{ appointment.booking_reference }}</a></strong></td>
+            <td>{{ appointment.customer_name }}<small>{{ appointment.notes or 'No notes' }}</small></td>
+            <td>{{ appointment.phone_number }}</td>
+            <td>{{ appointment.email or '—' }}</td>
+            <td>{{ appointment.service_obj.name }}</td>
+            <td>{{ appointment.appointment_date.strftime('%d %b %Y') }}</td>
+            <td>{{ appointment.appointment_time }}</td>
+            <td><span class="status-pill status-{{ appointment.status }}">{{ appointment.status }}</span></td>
+            <td>{{ appointment.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div class="actions">
+                <form method="POST" action="{{ url_for('admin.update_booking_status', booking_id=appointment.id) }}">
+                  <select class="inline" name="status">
+                    {% for status in statuses %}
+                    <option value="{{ status }}" {% if appointment.status == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="action-btn apply-btn" type="submit">Update</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.delete_booking', booking_id=appointment.id) }}" onsubmit="return confirm('Delete this booking?');">
+                  <button class="action-btn danger-btn" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10">No appointments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

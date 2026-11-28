@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | ELLE JOLIE</title>
+  <style>
+    :root {
+      --night:#241a31; --violet:#392849; --plum:#665078; --lavender:#bba9cf;
+      --background:#f3eff6; --card:#fff; --text:#291f2d; --muted:#72677e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, sans-serif; background: linear-gradient(135deg, var(--night), #2a1d38 45%, var(--plum));
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--text);
+    }
+    .login-card {
+      width: min(460px, calc(100% - 30px)); background: rgba(255,255,255,0.96); border-radius: 20px; padding: 36px 30px; box-shadow: 0 24px 80px rgba(14, 8, 22, 0.45);
+    }
+    .brand { text-align: center; margin-bottom: 18px; }
+    .brand h1 { font-family: Georgia, serif; letter-spacing: 0.14em; font-size: 2rem; margin: 0; }
+    .brand p { margin: 8px 0 0; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+    .field { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+    .field label { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--plum); }
+    .field input {
+      border: 1px solid #d9d0e0; border-radius: 10px; padding: 14px 16px; font-size: 1rem; background: #faf7fb;
+    }
+    .field input:focus { outline: 2px solid rgba(102,80,120,0.18); border-color: var(--plum); }
+    .submit-btn {
+      margin-top: 22px; width: 100%; border: 0; background: var(--lavender); color: var(--night); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 10px; padding: 15px 18px; cursor: pointer;
+    }
+    .flash {
+      margin-top: 18px; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; color: #3d2a4e; background: #f2e9f7; border: 1px solid rgba(102,80,120,0.18);
+    }
+    .flash.error { background: #ffe8e8; border-color: rgba(155, 55, 55, 0.2); color: #7f2c2c; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand">
+      <h1>ELLE JOLIE</h1>
+      <p>Beauty, Beyond Ordinary.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category if category else '' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin.login') }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <button type="submit" class="submit-btn">Login to dashboard</button>
+    </form>
+  </div>
+</body>
+</html>

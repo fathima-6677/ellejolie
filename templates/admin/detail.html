@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Details | ELLE JOLIE</title>
+  <style>
+    :root { --night:#241a31; --plum:#665078; --lavender:#bba9cf; --bg:#f3eff6; --panel:#fff; --text:#2b2233; --muted:#766d80; }
+    * { box-sizing: border-box; }
+    body { margin:0; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+    .topbar { background: var(--night); color: #f4edf8; padding: 18px 24px; display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-family: Georgia, serif; letter-spacing: 0.14em; font-size:1.4rem; }
+    .container { width:min(900px, calc(100% - 30px)); margin: 28px auto 40px; }
+    .panel { background: var(--panel); border-radius:16px; padding: 26px; box-shadow: 0 12px 30px rgba(21, 14, 27, 0.05); }
+    .header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
+    .status-badge { display:inline-block; padding:8px 12px; border-radius: 999px; background: var(--lavender); color: var(--night); font-weight: 700; }
+    .info-grid { display:grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 18px; }
+    .info { border-bottom: 1px solid #eadff2; padding-bottom: 12px; }
+    .label { display:block; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 6px; }
+    .value { font-size: 1.05rem; }
+    .actions { margin-top: 20px; display:flex; gap: 12px; }
+    .btn { border:0; border-radius:8px; padding: 10px 14px; text-decoration:none; font-weight:700; }
+    .primary { background: var(--night); color: #fff; }
+    .secondary { background: var(--lavender); color: var(--night); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">ELLE JOLIE</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn secondary">Back to dashboard</a>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="header">
+        <h2>Booking Details</h2>
+        <span class="status-badge">{{ booking.status }}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info"><span class="label">Booking reference</span><span class="value">{{ booking.booking_reference }}</span></div>
+        <div class="info"><span class="label">Customer name</span><span class="value">{{ booking.customer_name }}</span></div>
+        <div class="info"><span class="label">Phone</span><span class="value">{{ booking.phone_number }}</span></div>
+        <div class="info"><span class="label">Email</span><span class="value">{{ booking.email or '—' }}</span></div>
+        <div class="info"><span class="label">Service</span><span class="value">{{ booking.service_obj.name }}</span></div>
+        <div class="info"><span class="label">Appointment date</span><span class="value">{{ booking.appointment_date.strftime('%d %b %Y') }}</span></div>
+        <div class="info"><span class="label">Appointment time</span><span class="value">{{ booking.appointment_time }}</span></div>
+        <div class="info"><span class="label">Created</span><span class="value">{{ booking.created_at.strftime('%d %b %Y %H:%M') }}</span></div>
+        <div class="info" style="grid-column: 1 / -1;"><span class="label">Notes</span><span class="value">{{ booking.notes or 'No additional notes provided.' }}</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="{{ url_for('admin.dashboard') }}">View all bookings</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
